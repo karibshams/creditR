@@ -1,0 +1,315 @@
+{
+  "active_version": "v1.0.0",
+  "trained_at_utc": "2026-12-31T01:13:37.198830+00:00",
+  "split": {
+    "method": "time_based",
+    "app_cutoff_date": "2025-03-01",
+    "train_rows": 51535,
+    "test_rows": 18402,
+    "ew_cutoff_date": "2025-07-01",
+    "ew_train_rows": 14044,
+    "ew_test_rows": 19800
+  },
+  "application_models": {
+    "logistic_regression": {
+      "roc_auc": 0.7637,
+      "pr_auc": 0.2199,
+      "ks": 0.3903,
+      "brier_score": 0.0562,
+      "base_rate": 0.0653,
+      "n_samples": 18402
+    },
+    "lightgbm": {
+      "roc_auc": 0.7622,
+      "pr_auc": 0.2198,
+      "ks": 0.385,
+      "brier_score": 0.0561,
+      "base_rate": 0.0653,
+      "n_samples": 18402
+    }
+  },
+  "early_warning_model": {
+    "lightgbm": {
+      "roc_auc": 0.9785,
+      "pr_auc": 0.7798,
+      "ks": 0.9357,
+      "brier_score": 0.0066,
+      "base_rate": 0.0147,
+      "n_samples": 19800
+    }
+  },
+  "calibration_bins": [
+    {
+      "bin": 0,
+      "mean_pred": 0.009,
+      "observed_rate": 0.0087,
+      "count": 1841
+    },
+    {
+      "bin": 1,
+      "mean_pred": 0.0148,
+      "observed_rate": 0.012,
+      "count": 1840
+    },
+    {
+      "bin": 2,
+      "mean_pred": 0.0199,
+      "observed_rate": 0.0245,
+      "count": 1840
+    },
+    {
+      "bin": 3,
+      "mean_pred": 0.0256,
+      "observed_rate": 0.0304,
+      "count": 1840
+    },
+    {
+      "bin": 4,
+      "mean_pred": 0.0327,
+      "observed_rate": 0.0386,
+      "count": 1840
+    },
+    {
+      "bin": 5,
+      "mean_pred": 0.0415,
+      "observed_rate": 0.0473,
+      "count": 1840
+    },
+    {
+      "bin": 6,
+      "mean_pred": 0.0537,
+      "observed_rate": 0.0658,
+      "count": 1840
+    },
+    {
+      "bin": 7,
+      "mean_pred": 0.073,
+      "observed_rate": 0.0745,
+      "count": 1840
+    },
+    {
+      "bin": 8,
+      "mean_pred": 0.109,
+      "observed_rate": 0.1168,
+      "count": 1840
+    },
+    {
+      "bin": 9,
+      "mean_pred": 0.234,
+      "observed_rate": 0.2347,
+      "count": 1841
+    }
+  ],
+  "shap_global_importance": [
+    {
+      "feature": "retailer_tier",
+      "mean_abs_shap": 0.36763
+    },
+    {
+      "feature": "existing_mfs_loans",
+      "mean_abs_shap": 0.27991
+    },
+    {
+      "feature": "mfs_active_months",
+      "mean_abs_shap": 0.25368
+    },
+    {
+      "feature": "mfs_balance_volatility",
+      "mean_abs_shap": 0.21069
+    },
+    {
+      "feature": "sim_tenure_months",
+      "mean_abs_shap": 0.18517
+    },
+    {
+      "feature": "topup_regularity_score",
+      "mean_abs_shap": 0.17583
+    },
+    {
+      "feature": "mfs_tx_count_30d",
+      "mean_abs_shap": 0.14511
+    },
+    {
+      "feature": "utility_bill_paid_mfs",
+      "mean_abs_shap": 0.13274
+    },
+    {
+      "feature": "installment_to_income_ratio",
+      "mean_abs_shap": 0.1257
+    },
+    {
+      "feature": "down_payment_pct",
+      "mean_abs_shap": 0.10874
+    },
+    {
+      "feature": "mfs_monthly_inflow_bdt",
+      "mean_abs_shap": 0.10343
+    },
+    {
+      "feature": "principal_bdt",
+      "mean_abs_shap": 0.07034
+    },
+    {
+      "feature": "phone_brand",
+      "mean_abs_shap": 0.04416
+    },
+    {
+      "feature": "shop_tenure_months",
+      "mean_abs_shap": 0.04303
+    },
+    {
+      "feature": "monthly_income_bdt",
+      "mean_abs_shap": 0.04122
+    },
+    {
+      "feature": "district",
+      "mean_abs_shap": 0.04002
+    },
+    {
+      "feature": "tenor_months",
+      "mean_abs_shap": 0.03831
+    },
+    {
+      "feature": "age",
+      "mean_abs_shap": 0.03295
+    },
+    {
+      "feature": "interest_rate_annual",
+      "mean_abs_shap": 0.02641
+    },
+    {
+      "feature": "phone_price_bdt",
+      "mean_abs_shap": 0.02278
+    },
+    {
+      "feature": "device_app_diversity",
+      "mean_abs_shap": 0.02275
+    },
+    {
+      "feature": "occupation",
+      "mean_abs_shap": 0.01824
+    },
+    {
+      "feature": "monthly_installment_bdt",
+      "mean_abs_shap": 0.01658
+    },
+    {
+      "feature": "area_type",
+      "mean_abs_shap": 0.01059
+    }
+  ],
+  "fairness": {
+    "cutoff": 0.15,
+    "by_gender": [
+      {
+        "group": "Male",
+        "n_loans": 12538,
+        "approval_rate": 0.9135,
+        "actual_default_rate": 0.0634,
+        "mean_pd": 0.0614
+      },
+      {
+        "group": "Female",
+        "n_loans": 5864,
+        "approval_rate": 0.9132,
+        "actual_default_rate": 0.0694,
+        "mean_pd": 0.0613
+      }
+    ],
+    "by_district": [
+      {
+        "group": "Dhaka",
+        "n_loans": 4820,
+        "approval_rate": 0.9106,
+        "actual_default_rate": 0.0614,
+        "mean_pd": 0.0625
+      },
+      {
+        "group": "Chattogram",
+        "n_loans": 2612,
+        "approval_rate": 0.9234,
+        "actual_default_rate": 0.0597,
+        "mean_pd": 0.0588
+      },
+      {
+        "group": "Gazipur",
+        "n_loans": 1648,
+        "approval_rate": 0.9023,
+        "actual_default_rate": 0.0704,
+        "mean_pd": 0.0649
+      },
+      {
+        "group": "Narayanganj",
+        "n_loans": 1275,
+        "approval_rate": 0.9294,
+        "actual_default_rate": 0.0533,
+        "mean_pd": 0.0562
+      },
+      {
+        "group": "Mymensingh",
+        "n_loans": 1111,
+        "approval_rate": 0.9028,
+        "actual_default_rate": 0.0819,
+        "mean_pd": 0.0642
+      },
+      {
+        "group": "Cumilla",
+        "n_loans": 1107,
+        "approval_rate": 0.9133,
+        "actual_default_rate": 0.0723,
+        "mean_pd": 0.06
+      },
+      {
+        "group": "Rangpur",
+        "n_loans": 1093,
+        "approval_rate": 0.9222,
+        "actual_default_rate": 0.0732,
+        "mean_pd": 0.0558
+      },
+      {
+        "group": "Sylhet",
+        "n_loans": 1086,
+        "approval_rate": 0.8978,
+        "actual_default_rate": 0.0829,
+        "mean_pd": 0.0678
+      },
+      {
+        "group": "Khulna",
+        "n_loans": 1085,
+        "approval_rate": 0.9263,
+        "actual_default_rate": 0.0664,
+        "mean_pd": 0.0574
+      },
+      {
+        "group": "Rajshahi",
+        "n_loans": 1060,
+        "approval_rate": 0.8877,
+        "actual_default_rate": 0.0642,
+        "mean_pd": 0.0696
+      },
+      {
+        "group": "Barishal",
+        "n_loans": 806,
+        "approval_rate": 0.9243,
+        "actual_default_rate": 0.0608,
+        "mean_pd": 0.058
+      },
+      {
+        "group": "Bogura",
+        "n_loans": 699,
+        "approval_rate": 0.9256,
+        "actual_default_rate": 0.0515,
+        "mean_pd": 0.0571
+      }
+    ]
+  },
+  "history": [
+    {
+      "version": "v1.0.0",
+      "timestamp_utc": "2026-12-31T01:13:37.198830+00:00",
+      "lgbm_roc_auc": 0.7622,
+      "lr_roc_auc": 0.7637,
+      "action": "initial_train"
+    }
+  ]
+}

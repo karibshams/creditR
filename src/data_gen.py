@@ -171,28 +171,36 @@ def generate_loans_and_alt_data(
     # Latent credit risk score (log-odds) — gender is EXCLUDED from risk generation
     dist_adj = np.array([DISTRICT_RISK_ADJ[d] for d in cust_sample["district"].to_numpy()])
     ret_tier_adj = np.where(
-        ret_sample["retailer_tier"].to_numpy() == "Tier-A", -0.35,
-        np.where(ret_sample["retailer_tier"].to_numpy() == "Tier-B", 0.05, 0.48),
+        ret_sample["retailer_tier"].to_numpy() == "Tier-A", -0.40,
+        np.where(ret_sample["retailer_tier"].to_numpy() == "Tier-B", 0.05, 0.55),
     )
-    macro_drift = np.where(origination_dates >= pd.Timestamp("2025-07-01"), 0.16, 0.0)
+    macro_drift = np.where(origination_dates >= pd.Timestamp("2025-07-01"), 0.18, 0.0)
+
+    # Non-linear interactions typical in smartphone financing
+    stress_interaction = (
+        np.where((inst_to_inc > 0.22) & (mfs_vol > 0.65), 0.75, 0.0)
+        + np.where((down_pct < 0.20) & (ret_sample["retailer_tier"].to_numpy() == "Tier-C"), 0.65, 0.0)
+        + np.where((sim_tenure < 12) & (mfs_active < 8), 0.55, 0.0)
+    )
 
     log_odds = (
-        -2.05
-        + 3.20 * np.clip(inst_to_inc - 0.14, -0.10, 0.50)
-        - 1.65 * (down_pct - 0.22)
-        + 0.045 * (tenor_months - 6)
-        + 0.32 * cust_sample["existing_mfs_loans"].to_numpy()
-        - 0.011 * np.clip(sim_tenure, 0, 60)
-        - 0.014 * np.clip(mfs_active, 0, 48)
-        - 0.018 * np.clip(mfs_tx_30d, 0, 50)
-        + 0.85 * (mfs_vol - 0.45)
-        - 1.15 * (topup_reg - 0.55)
-        - 0.25 * utility_paid
+        -2.25
+        + 4.50 * np.clip(inst_to_inc - 0.14, -0.10, 0.50)
+        - 2.20 * (down_pct - 0.22)
+        + 0.055 * (tenor_months - 6)
+        + 0.40 * cust_sample["existing_mfs_loans"].to_numpy()
+        - 0.015 * np.clip(sim_tenure, 0, 60)
+        - 0.018 * np.clip(mfs_active, 0, 48)
+        - 0.022 * np.clip(mfs_tx_30d, 0, 50)
+        + 1.15 * (mfs_vol - 0.45)
+        - 1.45 * (topup_reg - 0.55)
+        - 0.30 * utility_paid
         + dist_adj
         + ret_tier_adj
-        + 0.95 * ret_sample["historical_fraud_flag"].to_numpy()
+        + 1.10 * ret_sample["historical_fraud_flag"].to_numpy()
+        + stress_interaction
         + macro_drift
-        + rng.normal(0.0, 0.45, size=n_loans)  # realistic unobserved noise
+        + rng.normal(0.0, 0.42, size=n_loans)  # realistic unobserved noise
     )
     true_pd = _sigmoid(log_odds)
 
@@ -279,26 +287,28 @@ def _generate_repayments_vectorized(
     pd_rep = true_pd[loan_idx]
     amt_due = installments[loan_idx]
 
-    # Defaulting loans start slipping around cycle 2-5
-    slip_cycle = rng.integers(2, 6, size=n_loans)[loan_idx]
+    # Defaulting loans show warning signs (10-28 DPD) one cycle before slipping to 30+ DPD
+    slip_cycle = rng.integers(3, 7, size=n_loans)[loan_idx]
+    is_pre_slip = (def_flag == 1) & (inst_no == slip_cycle - 1)
     is_bad_cycle = (def_flag == 1) & (inst_no >= slip_cycle)
 
     # Non-defaulting loans occasionally pay 1-18 days late with small probability
-    mild_late = (def_flag == 0) & (rng.random(m) < (0.04 + 0.15 * pd_rep))
+    mild_late = (def_flag == 0) & (rng.random(m) < (0.03 + 0.12 * pd_rep))
     dpd = np.zeros(m, dtype=int)
-    dpd[mild_late] = rng.integers(2, 22, size=mild_late.sum())
+    dpd[mild_late] = rng.integers(2, 19, size=mild_late.sum())
+    dpd[is_pre_slip] = rng.integers(10, 28, size=is_pre_slip.sum())
 
     # Bad cycles accumulate 30-90+ DPD
     cycles_past_slip = np.maximum(inst_no - slip_cycle, 0)
     dpd[is_bad_cycle] = np.clip(
-        25 + cycles_past_slip[is_bad_cycle] * 28 + rng.integers(0, 20, size=is_bad_cycle.sum()),
-        15,
+        32 + cycles_past_slip[is_bad_cycle] * 28 + rng.integers(0, 20, size=is_bad_cycle.sum()),
+        30,
         120,
     )
 
     # Paid amount & paid date
     unpaid = is_bad_cycle & (rng.random(m) < 0.72)
-    partial = is_bad_cycle & (~unpaid)
+    partial = (is_bad_cycle & (~unpaid)) | (is_pre_slip & (rng.random(m) < 0.45))
     amt_paid = amt_due.copy()
     amt_paid[unpaid] = 0.0
     amt_paid[partial] = np.round(amt_due[partial] * rng.uniform(0.25, 0.70, size=partial.sum()), 2)
